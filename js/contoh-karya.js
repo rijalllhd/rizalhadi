@@ -79,6 +79,17 @@ const contohKarya = {
       tahun: "",
       unggulan: false,
       tautan: []
+    },
+    {
+      id: "blender-unity",
+      kelompok: "Eksperimen",
+      nama: "Alur aset Blender ke Unity",
+      singkat: "Catatan ekspor FBX/glTF, UV unwrapping, baking tekstur, dan material URP",
+      deskripsi: "",
+      teknologi: ["Blender", "Unity", "Python"],
+      tahun: "",
+      unggulan: false,
+      tautan: []
     }
   ],
 
