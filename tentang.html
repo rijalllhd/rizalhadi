@@ -1,51 +1,11 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tentang · Rizal Hadi Musthofani</title>
-<meta name="description" content="Tentang Rizal Hadi Musthofani, mahasiswa Teknologi Rekayasa Perangkat Lunak IPB University yang membangun aplikasi web dan merancang antarmuka.">
-<meta property="og:title" content="Tentang · Rizal Hadi Musthofani">
-<meta property="og:description" content="Tentang Rizal Hadi Musthofani, mahasiswa Teknologi Rekayasa Perangkat Lunak IPB University yang membangun aplikasi web dan merancang antarmuka.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#152b48">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tentang saya · Rizal Hadi Musthofani</title>
+  <script>location.replace("index.html" + (location.hash || "#tentang"))</script>
+  <noscript><meta http-equiv="refresh" content="0; url=index.html#tentang"></noscript>
 </head>
-<body data-page="tentang">
-<main id="main">
-<section class="band masthead"><div class="wrap"><h1>Tentang dan Kontak</h1><p class="lead">Mahasiswa Teknologi Rekayasa Perangkat Lunak di IPB University, Bogor.</p></div></section>
-<div class="wrap page">
-  <section class="card card-pad" aria-label="Perkenalan">
-    <div class="prose">
-      <p class="big">Saya mengembangkan aplikasi web dengan Laravel, CodeIgniter, dan React.</p>
-      <p>Saya mengerjakan antarmuka, integrasi REST API, dan pengelolaan basis data. Untuk desain UI/UX, saya menggunakan Figma untuk menyusun alur dan membuat prototipe sebelum antarmuka dibangun.</p>
-    </div>
-  </section>
-  <section class="card card-pad" aria-label="Keahlian">
-    <div class="cols">
-      <div><h3>Pengembangan web</h3><ul><li>PHP dengan Laravel dan CodeIgniter</li><li>JavaScript dengan React</li><li>Integrasi REST API</li></ul></div>
-      <div><h3>Desain UI/UX</h3><ul><li>Perancangan antarmuka</li><li>Prototipe dengan Figma</li></ul></div>
-      <div><h3>Data</h3><ul><li>MySQL dan PostgreSQL</li><li>MongoDB dan Firebase</li><li>Analisis data dengan Python</li></ul></div>
-    </div>
-  </section>
-  <div class="contact-grid" id="kontak">
-    <section class="card" aria-labelledby="t-cari"><div class="card-head"><h2 id="t-cari">Detail kontak</h2></div><ul class="list" id="kontak-list"></ul></section>
-    <section class="card card-pad" aria-labelledby="t-kirim">
-      <h2 id="t-kirim" style="margin-bottom:1rem">Kirim pesan</h2>
-      <form id="form">
-        <div class="field"><label for="nama">Nama</label><input id="nama" name="nama" required autocomplete="name"></div>
-        <div class="field"><label for="topik">Topik</label>
-          <select id="topik" name="topik"><option>Proyek web</option><option>Desain UI/UX</option><option>Lainnya</option></select></div>
-        <div class="field"><label for="pesan">Pesan</label><textarea id="pesan" name="pesan" required></textarea></div>
-        <p style="margin-top:1.25rem"><button class="chip big lead" type="submit">Buka di aplikasi email</button></p>
-        <p class="form-note" id="form-note" aria-live="polite">Tombol ini membuka aplikasi email Anda dengan pesan yang sudah terisi.</p>
-      </form>
-    </section>
-  </div>
-</div>
-</main>
-<script src="js/data.js"></script>
-<script src="js/site.js"></script>
-</body>
+<body><a href="index.html#tentang">Tentang saya</a></body>
 </html>

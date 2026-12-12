@@ -12,16 +12,16 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="home">
+<body>
 <main id="main">
-<section class="hero wrap" aria-labelledby="nama">
+<section id="beranda" class="hero wrap" aria-labelledby="nama">
   <div class="hero-copy">
     <p class="eyebrow hero-label">Personal portofoliooo</p>
     <h1 class="name" id="nama">Rizal Hadi <em>Musthofani.</em></h1>
     <p class="lede" id="hero-lede"></p>
     <div class="actions">
       <a class="button primary" id="download-cv" href="assets/CV_Rizal_Hadi_Musthofani.pdf" download>Unduh CV</a>
-      <a class="text-link" href="tentang.html">Tentang saya</a>
+      <a class="text-link" href="#tentang">Tentang saya</a>
     </div>
   </div>
   <figure class="portrait">
@@ -34,13 +34,62 @@
   </figure>
 </section>
 
-<section class="work-index" id="karya" aria-labelledby="judul-karya">
-  <div class="wrap work-layout">
-    <div class="index-head"><h2 id="judul-karya">Indeks <em>karya.</em></h2></div>
-    <div class="work-links" id="koleksi"></div>
+<section id="proyek" class="portfolio-section" aria-labelledby="judul-proyek">
+  <div class="wrap">
+    <h2 class="section-title" id="judul-proyek">Proyek</h2>
+    <ul class="tiles" id="unggulan" aria-label="Proyek unggulan"></ul>
+    <div class="stack" id="kelompok"></div>
+  </div>
+</section>
+
+<section id="uiux" class="portfolio-section" aria-labelledby="judul-uiux">
+  <div class="wrap">
+    <h2 class="section-title" id="judul-uiux">Desain <em>UI/UX</em></h2>
+    <div class="stack" id="kasus"></div>
+  </div>
+</section>
+
+<section id="tentang" class="portfolio-section" aria-labelledby="judul-tentang">
+  <div class="wrap">
+    <h2 class="section-title" id="judul-tentang">Tentang <em>saya</em></h2>
+    <div class="prose">
+      <p class="big">Saya mahasiswa Teknologi Rekayasa Perangkat Lunak di IPB University, Bogor. Saya mengembangkan aplikasi web dengan Laravel, CodeIgniter, dan React.</p>
+      <p>Saya mengerjakan antarmuka, integrasi REST API, dan pengelolaan basis data. Untuk desain UI/UX, saya menggunakan Figma untuk menyusun alur dan membuat prototipe sebelum antarmuka dibangun.</p>
+    </div>
+    <div class="cols">
+      <div><h3>Pengembangan web</h3><ul><li>PHP dengan Laravel dan CodeIgniter</li><li>JavaScript dengan React</li><li>Integrasi REST API</li></ul></div>
+      <div><h3>Desain UI/UX</h3><ul><li>Perancangan antarmuka</li><li>Prototipe dengan Figma</li></ul></div>
+      <div><h3>Data</h3><ul><li>MySQL dan PostgreSQL</li><li>MongoDB dan Firebase</li><li>Analisis data dengan Python</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="kontak" class="portfolio-section" aria-labelledby="judul-kontak">
+  <div class="wrap">
+    <h2 class="section-title" id="judul-kontak">Kontak</h2>
+    <div class="contact-grid">
+      <section class="card" aria-labelledby="t-cari"><div class="card-head"><h3 id="t-cari">Detail kontak</h3></div><ul class="list" id="kontak-list"></ul></section>
+      <section class="card card-pad" aria-labelledby="t-kirim">
+        <h3 id="t-kirim" style="margin-bottom:1rem">Kirim pesan</h3>
+        <form id="form">
+          <div class="field"><label for="nama-pengirim">Nama</label><input id="nama-pengirim" name="nama" required autocomplete="name"></div>
+          <div class="field"><label for="topik">Topik</label>
+            <select id="topik" name="topik"><option>Proyek web</option><option>Desain UI/UX</option><option>Lainnya</option></select></div>
+          <div class="field"><label for="pesan">Pesan</label><textarea id="pesan" name="pesan" required></textarea></div>
+          <p style="margin-top:1.25rem"><button class="chip big lead" type="submit">Buka di aplikasi email</button></p>
+          <p class="form-note" id="form-note" aria-live="polite">Tombol ini membuka aplikasi email Anda dengan pesan yang sudah terisi.</p>
+        </form>
+      </section>
+    </div>
   </div>
 </section>
 </main>
+<dialog id="detail-proyek" aria-labelledby="detail-judul">
+  <div class="detail-panel">
+    <header><h2 id="detail-judul"></h2><form method="dialog"><button class="chip" autofocus>Tutup</button></form></header>
+    <div id="detail-isi"></div>
+  </div>
+</dialog>
 <script src="js/data.js"></script>
 <script src="js/site.js"></script>
 </body>

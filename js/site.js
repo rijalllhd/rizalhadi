@@ -3,7 +3,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const page = document.body.dataset.page;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cap = (s) => ({ github: "GitHub", linkedin: "LinkedIn" }[s] || s.charAt(0).toUpperCase() + s.slice(1));
 
@@ -18,8 +17,6 @@
     close: lineIcon('<path d="m6 6 12 12M6 18 18 6"/>'),
     download: lineIcon('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'),
     pin: lineIcon('<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>'),
-    web: lineIcon('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20m-15 4-2 2 2 2m6-4 2 2-2 2"/>'),
-    design: lineIcon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18m-11 0v12"/>'),
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>'
   };
@@ -27,14 +24,20 @@
   /* ---------- Header & footer ---------- */
   const brand = `<img src="favicon.svg" alt="" width="34" height="34"><span>${esc(S.nama.split(" ").slice(0, 2).join(" "))}</span>`;
   const downloadLink = () => `<a class="button primary" href="${esc(S.cv)}" download>${icons.download} Unduh CV</a>`;
-  const nav = [["proyek", "Proyek"], ["uiux", "UI/UX"], ["tentang", "Kontak"]];
+  const nav = [
+    ["beranda", "Beranda"],
+    ["proyek", "Proyek"],
+    ["uiux", "UI/UX"],
+    ["tentang", "Tentang"],
+    ["kontak", "Kontak"]
+  ];
   const header = document.createElement("header");
   header.className = "bar";
   header.innerHTML = `
     <a class="skip" href="#main">Lewati ke konten</a>
     <div class="wrap bar-in">
-      <a class="brand" href="index.html" aria-label="${esc(S.nama)}, ke beranda">${brand}</a>
-      <nav class="nav" id="navigasi" aria-label="Utama">${nav.map(([k, l]) => `<a href="${k}.html${k === "tentang" ? "#kontak" : ""}"${page === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+      <a class="brand" href="#beranda" aria-label="${esc(S.nama)}, ke beranda">${brand}</a>
+      <nav class="nav" id="navigasi" aria-label="Utama">${nav.map(([k, l]) => `<a href="#${k}">${l}</a>`).join("")}</nav>
       <button class="theme" type="button" aria-label="Ganti tema"></button>
       <button class="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="navigasi">${icons.menu}</button>
     </div>`;
@@ -44,21 +47,34 @@
   progress.setAttribute("aria-hidden", "true");
   document.body.prepend(progress);
 
+  const sectionLinks = $$(".nav a", header).map((link) => ({
+    link,
+    section: $(link.hash)
+  }));
+  let activeLink;
   let ticking = false;
   const syncScroll = () => {
     const y = window.scrollY || document.documentElement.scrollTop;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.setProperty("--scroll", max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
     header.classList.toggle("scrolled", y > 8);
+    const marker = header.offsetHeight + Math.min(window.innerHeight * 0.2, 140);
+    const current = sectionLinks.findLast(({ section }) => section.getBoundingClientRect().top <= marker);
+    if (current && current.link !== activeLink) {
+      activeLink?.removeAttribute("aria-current");
+      activeLink = current.link;
+      activeLink.setAttribute("aria-current", "location");
+    }
     ticking = false;
   };
-  syncScroll();
-  window.addEventListener("scroll", () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(syncScroll);
-    }
-  }, { passive: true });
+  const scheduleScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(syncScroll);
+  };
+  window.addEventListener("scroll", scheduleScroll, { passive: true });
+  window.addEventListener("resize", scheduleScroll);
+  window.addEventListener("load", scheduleScroll);
   const menu = $(".menu-toggle", header);
   const setMenu = (open) => {
     $(".nav", header).classList.toggle("open", open);
@@ -67,6 +83,9 @@
     menu.innerHTML = open ? icons.close : icons.menu;
   };
   menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") === "false");
+  header.addEventListener("click", (event) => {
+    if (event.target.closest("a") && menu.getAttribute("aria-expanded") === "true") setMenu(false);
+  });
   header.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
       setMenu(false);
@@ -94,17 +113,16 @@
   footer.innerHTML = `
     <div class="wrap foot-grid">
       <div class="foot-brand">
-        <a class="foot-name" href="index.html">${esc(S.nama)}</a>
+        <a class="foot-name" href="#beranda">${esc(S.nama)}</a>
         <div class="foot-tagline">
           <img src="favicon.svg" alt="" width="40" height="40">
           <p class="about">Proyek web dan desain antarmuka dari ${esc(S.lokasi)}.</p>
         </div>
       </div>
       <nav aria-labelledby="footer-site">
-        <h2 id="footer-site">Halaman</h2>
+        <h2 id="footer-site">Navigasi</h2>
         <ul>
-          <li><a href="index.html">Beranda</a></li>
-          ${nav.map(([k, l]) => `<li><a href="${k}.html${k === "tentang" ? "#kontak" : ""}">${l}</a></li>`).join("")}
+          ${nav.map(([k, l]) => `<li><a href="#${k}">${l}</a></li>`).join("")}
         </ul>
       </nav>
       <nav aria-labelledby="footer-elsewhere">
@@ -112,15 +130,15 @@
         <ul>
           ${S.email ? `<li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li>` : ""}
           ${sosial.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${cap(n)}<span class="visually-hidden"> (buka di tab baru)</span></a></li>`).join("")}
-          ${!S.email && !sosial.length ? `<li><a href="tentang.html#kontak">Detail kontak</a></li>` : ""}
+          ${!S.email && !sosial.length ? `<li><a href="#kontak">Detail kontak</a></li>` : ""}
         </ul>
       </nav>
       <nav aria-labelledby="footer-more">
         <h2 id="footer-more">Lainnya</h2>
         <ul>
           <li><a href="${esc(S.cv)}" download>Unduh CV</a></li>
-          <li><a href="proyek.html#unggulan">Proyek unggulan</a></li>
-          <li><a href="uiux.html">Studi kasus UI/UX</a></li>
+          <li><a href="#unggulan">Proyek unggulan</a></li>
+          <li><a href="#uiux">Studi kasus UI/UX</a></li>
         </ul>
       </nav>
       <div class="foot-legal">
@@ -147,8 +165,7 @@
   const links = (arr) => (arr && arr.length)
     ? `<ul class="buttons">${arr.map((l, i) => `<li><a class="chip ${i === 0 ? "lead" : "tonal"}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}<span class="visually-hidden"> (buka di tab baru)</span></a></li>`).join("")}</ul>` : "";
 
-  /* ---------- Per halaman ---------- */
-  if (page === "home") {
+  function renderProfile() {
     const words = S.nama.trim().split(/\s+/);
     const surname = document.createElement("em");
     surname.textContent = words.pop() + ".";
@@ -159,15 +176,6 @@
     $(".portrait-initials").textContent = S.nama.split(" ").slice(0, 2).map((word) => word[0]).join("");
     $(".location").innerHTML = icons.pin + esc(S.lokasi);
     $("#download-cv").outerHTML = downloadLink();
-
-    const collections = [
-      ["proyek.html", "web", "Pengembangan web", "Aplikasi, sistem informasi, dan eksperimen."],
-      ["uiux.html", "design", "Desain UI/UX", "Alur pengguna, antarmuka, dan prototipe."]
-    ];
-    $("#koleksi").innerHTML = collections.map(([url, icon, name, summary]) => `
-      <a class="work-link" href="${url}"><span class="symbol">${icons[icon]}</span>
-        <span><strong>${name}</strong><small>${summary}</small></span>
-      </a>`).join("");
 
     const portraitBox = $(".portrait");
     const portraitPrint = $(".portrait-print");
@@ -188,8 +196,8 @@
     }
   }
 
-  if (page === "proyek") {
-    if (!D.proyek.length) $(".page").insertAdjacentHTML("afterbegin", emptyNote("Belum ada proyek yang dipublikasikan."));
+  function renderProjects() {
+    if (!D.proyek.length) $("#unggulan").insertAdjacentHTML("beforebegin", emptyNote("Belum ada proyek yang dipublikasikan."));
     const gallery = (project) => {
       const images = project.gambar || [];
       if (!images.length) return "";
@@ -247,7 +255,7 @@
       <li><article class="card feature" id="${esc(p.id)}">
         ${gallery(p)}
         <div class="about">
-          <h2>${esc(p.nama)}</h2>
+          <h3>${esc(p.nama)}</h3>
           <p class="blurb">${esc(p.singkat)}</p>
           ${p.deskripsi ? `<p>${esc(p.deskripsi)}</p>` : ""}
           ${facts(p)}
@@ -263,7 +271,7 @@
       groups.get(name).push(p);
     }
     $("#kelompok").innerHTML = [...groups].map(([name, projects]) => `
-      <section class="project-group"><h2>${esc(name)}</h2>
+      <section class="project-group"><h3>${esc(name)}</h3>
         <ul class="compact">${projects.map((p) => `<li>
           <button type="button" class="compact-row" data-project="${esc(p.id)}" aria-haspopup="dialog">
             <span class="compact-head"><strong>${esc(p.nama)}</strong><span class="year">${esc(p.tahun)}</span></span>
@@ -289,12 +297,12 @@
     });
   }
 
-  if (page === "uiux") {
+  function renderCases() {
     if (!D.uiux.length) $("#kasus").insertAdjacentHTML("beforebegin", emptyNote("Belum ada studi kasus yang dipublikasikan."));
     $("#kasus").innerHTML = D.uiux.map((u) => `
       <article class="card case" id="${esc(u.id)}" aria-labelledby="h-${esc(u.id)}">
         <div class="about">
-          <h2 id="h-${esc(u.id)}" style="font-size:clamp(1.7rem,1.3rem + 1.4vw,2.5rem)">${esc(u.nama)}</h2>
+          <h3 id="h-${esc(u.id)}">${esc(u.nama)}</h3>
           <p class="blurb">${esc(u.ringkasan)}</p>
           <p class="facts">${esc([u.jenis, u.peran, (u.alat || []).join(", "), u.durasi].filter(Boolean).join(" — "))}</p>
           ${links(workLinks(u))}
@@ -303,13 +311,13 @@
           ${(u.layar || []).map((l) => `<img src="${esc(l.src)}" alt="${esc(l.alt)}" width="${l.w}" height="${l.h}" loading="lazy" class="${l.h > l.w ? "tall" : "wide"}">`).join("")}
         </div></div>
         <div class="case-cols">
-          <div><h3>Masalah</h3><p>${esc(u.masalah)}</p></div>
-          <div><h3>Solusi</h3><p>${esc(u.solusi)}</p></div>
+          <div><h4>Masalah</h4><p>${esc(u.masalah)}</p></div>
+          <div><h4>Solusi</h4><p>${esc(u.solusi)}</p></div>
         </div>
       </article>`).join("");
   }
 
-  if (page === "tentang") {
+  function renderContact() {
     const c = $("#kontak-list");
     const items = [];
     if (S.email) items.push(`<li><a class="list-row static" href="mailto:${esc(S.email)}"><span><span class="t">Email</span><br><span class="b">${esc(S.email)}</span></span></a></li>`);
@@ -327,9 +335,16 @@
       note.textContent = "Aplikasi email Anda akan terbuka dengan pesan ini. Kirim dari sana.";
     });
   }
+
+  renderProfile();
+  renderProjects();
+  renderCases();
+  renderContact();
+  syncScroll();
+
   // Animasi berurutan saat elemen masuk layar. Konten tetap aman jika animasi dimatikan.
   if (!reduce && "IntersectionObserver" in window) {
-    const targets = $$(".index-head, .work-link, .card, .empty-note, .cols > div, .list > li, .compact > li");
+    const targets = $$(".section-title, .card, .empty-note, .cols > div, .list > li, .compact > li");
     const groups = new Map();
     targets.forEach((el) => {
       const parent = el.parentElement;
